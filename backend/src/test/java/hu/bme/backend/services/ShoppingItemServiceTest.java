@@ -476,14 +476,17 @@ class ShoppingItemServiceTest {
     }
 
     @Test
-    void getShoppingListPreservesAdditionOrderWhenNoCategoriesArePlaced() {
-        var first = item(1L, category(1L));
-        var second = item(2L, category(2L));
+    void getShoppingListGroupsUnplacedCategoriesInFirstEncounterOrder() {
+        var firstCategory = category(2L);
+        var secondCategory = category(1L);
+        var first = item(1L, firstCategory);
+        var second = item(2L, secondCategory);
+        var third = item(3L, firstCategory);
         when(storeCategoryService.getStoreCategories(1L)).thenReturn(List.of());
         when(shoppingItemRepository.findAllByOrderByCreatedAtAscIdAsc())
-                .thenReturn(List.of(first, second));
+                .thenReturn(List.of(first, second, third));
 
-        assertEquals(List.of(first, second), service.getShoppingList(1L));
+        assertEquals(List.of(first, third, second), service.getShoppingList(1L));
     }
 
     @Test

@@ -9,13 +9,15 @@ import hu.bme.backend.services.records.ShoppingItemRequest;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Example;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -171,25 +173,17 @@ public class ShoppingItemService {
             throw new IllegalArgumentException("storeId is null");
         }
 
-        var store = storeCategoryService.getStoreCategories(storeId);
-
-        var positions = store.stream()
-                .collect(Collectors.toMap(
-                        storeCategory -> storeCategory.getCategory().getId(),
-                        storeCategory -> storeCategory.getPosition()
-                ));
-
-        var items = new ArrayList<>(
-                shoppingItemRepository.findAllByOrderByCreatedAtAscIdAsc()
-        );
-
-        items.sort(Comparator.comparingInt(
-                item -> positions.getOrDefault(
-                        item.getCategory().getId(),
-                        Integer.MAX_VALUE
-                )
-        ));
-
+        var itemsByCategory = new LinkedHashMap<Long, List<ShoppingItem>>();
+        for (var placement : storeCategoryService.getStoreCategories(storeId)) {
+            itemsByCategory.put(placement.getCategory().getId(), new ArrayList<>());
+        }
+        for (var item : shoppingItemRepository.findAllByOrderByCreatedAtAscIdAsc()) {
+            var categoryId = item.getCategory().getId();
+            var categoryItems = itemsByCategory.computeIfAbsent(categoryId, id -> new ArrayList<>());
+            categoryItems.add(item);
+        }
+        var items = new ArrayList<ShoppingItem>();
+        itemsByCategory.values().forEach(items::addAll);
         return items;
     }
 }
