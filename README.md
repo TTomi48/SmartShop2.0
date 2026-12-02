@@ -38,6 +38,19 @@ A `-p smartshop` adja meg a Docker-projekt nevét. Választhatsz másik nevet, p
 
 A `down` megtartja az adatbáziskötetet. A `down --volumes` törli a kötetet és a tárolt adatokat. A `.env`-ben megadott jelszó átírásával egy már létrehozott adatbázis jelszava nem változik meg.
 
+### Tiszta indítás mintaadatokkal
+
+Használj új projektnevet, például `-p smartshop-demo`, a fenti indítóparancsban. Az új projekt saját adatbázist kap. Ha a jelenlegi példány is fut, az újhoz adj meg másik `SMARTSHOP_PORT` értéket.
+
+Ha a meglévő helyi `smartshop` példányt akarod újrakezdeni, az első parancs **végleg törli annak mentett adatait**:
+
+```bash
+docker compose --env-file .env -p smartshop down --volumes
+docker compose --env-file .env -p smartshop up --build -d --wait --wait-timeout 180
+```
+
+Az üres adatbázisba első induláskor két mintaüzlet és hat kategória kerül. A bevásárlólista üresen indul.
+
 ## A fő folyamat kipróbálása
 
 1. Friss adatbázison válassz a két mintaüzlet közül. Ezek ugyanazt a hat kategóriát eltérő sorrendben használják.
