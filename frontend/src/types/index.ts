@@ -22,7 +22,7 @@ export interface ShoppingListItem extends ShoppingItem {
 export interface ItemRequest {
     name: string
     categoryId: number
-    quantity: number | null
+    quantity: string | number | null
     unit: string | null
     note: string | null
 }

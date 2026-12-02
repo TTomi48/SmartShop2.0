@@ -33,7 +33,7 @@ npm run build
 
 The tests cover input validation, API requests, error handling and response ordering.
 
-Quantity accepts both comma and point decimals in a text input with `inputMode="decimal"`. The comma is normalized before numeric parsing; the frontend sends the value without rounding. Spring Boot applies `HALF_UP` rounding to three decimal places and rejects values that become zero. The list and reopened editor use the saved value, displayed with a decimal comma and no unnecessary trailing zeros.
+Quantity accepts both comma and point decimals in a text input with `inputMode="decimal"`. The frontend replaces a comma with a point and sends the exact decimal as text. Spring Boot parses it as `BigDecimal`, applies `HALF_UP` rounding to three decimal places and rejects values that become zero. The list and reopened editor use the saved value, displayed with a decimal comma and no unnecessary trailing zeros.
 
 The regression check writes its output to `tests/evidence/`, which is excluded from Git.
 

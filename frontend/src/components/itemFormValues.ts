@@ -20,14 +20,12 @@ export function toItemRequest(values: ItemFormValues): ItemRequest {
     const categoryId = Number(values.categoryId)
     if (!Number.isSafeInteger(categoryId) || categoryId <= 0) throw new Error('Select a category.')
     const rawQuantity = values.quantity.trim()
-    const quantity = rawQuantity === '' ? null : Number(rawQuantity.replace(',', '.'))
-    if (quantity !== null && (!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(rawQuantity)
-        || !Number.isFinite(quantity) || quantity <= 0)) {
+    if (rawQuantity && (!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(rawQuantity) || !/[1-9]/.test(rawQuantity))) {
         throw new Error('Quantity must be a positive whole or decimal number.')
     }
     if (values.note.length > 250) throw new Error('Notes must not exceed 250 characters.')
     return {
-        name: values.name.trim(), categoryId, quantity,
+        name: values.name.trim(), categoryId, quantity: rawQuantity.replace(',', '.') || null,
         unit: values.unit.trim() || null, note: values.note.trim() || null,
     }
 }
