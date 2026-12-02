@@ -81,8 +81,15 @@ if (process.argv.includes('--verify-persistence')) {
         assert.equal(toItemFormValues(await api.item(milk.id)).quantity, expected?.toString().replace('.', ',') ?? '')
         await api.deleteItem(created.id)
     }
-    const commaInput = toItemRequest({name: 'Milk', categoryId: String(first.categoryId), quantity: '1,1255', unit: '', note: ''})
+    const formValues = {name: 'Milk', categoryId: String(first.categoryId), unit: '', note: ''}
+    const commaInput = toItemRequest({...formValues, quantity: '1,1255'})
     assert.equal((await api.updateItem(milk.id, commaInput)).quantity, 1.126)
+    const justBelowThreshold = toItemRequest({...formValues, quantity: '0,00049999999999999999'})
+    const justAboveThreshold = toItemRequest({...formValues, quantity: '0,00050000000000000001'})
+    await reject(() => api.createItem(justBelowThreshold), 400)
+    await reject(() => api.updateItem(milk.id, justBelowThreshold), 400)
+    assert.equal((await api.item(milk.id)).quantity, 1.126)
+    assert.equal((await api.updateItem(milk.id, justAboveThreshold)).quantity, 0.001)
     await api.updateItem(milk.id, payload)
     pass('EF4, EF8: HALF_UP create/update, exact readback, optional quantity and reopened comma-input form')
     const bread = await api.createItem({...payload, name: 'Bread', categoryId: second.categoryId, quantity: null})
@@ -91,6 +98,15 @@ if (process.argv.includes('--verify-persistence')) {
     const unplaced = await api.createItem({...payload, name: 'Missing', categoryId: missing.id})
     const list = () => api.shoppingList(store.id)
     assert.deepEqual((await list()).map(i => i.id), [bread.id, duplicate.id, milk.id, unplaced.id])
+    const otherUnplaced = await api.createItem({...payload, name: 'Other missing', categoryId: layoutA[2].categoryId})
+    const sameUnplaced = await api.createItem({...payload, name: 'Also missing', categoryId: missing.id})
+    const remaining = await api.shoppingList(store.id, true)
+    assert.deepEqual(remaining.map(i => i.id), [
+        bread.id, duplicate.id, milk.id, unplaced.id, sameUnplaced.id, otherUnplaced.id,
+    ])
+    assert.ok(remaining.slice(3).every(i => i.categoryMissing))
+    await api.deleteItem(otherUnplaced.id)
+    await api.deleteItem(sameUnplaced.id)
     assert.equal((await list()).at(-1).categoryMissing, true)
     await api.setPurchased(unplaced.id, true)
     assert.equal((await api.shoppingList(store.id, true)).some(i => i.id === unplaced.id), false)
@@ -104,6 +120,11 @@ if (process.argv.includes('--verify-persistence')) {
     pass('EF4–EF7: duplicates, decimal quantity, category order, missing category and persisted purchase state')
 
     const before = await api.item(milk.id)
+    const listBeforeInvalidId = await list()
+    const fractionalCategory = {...payload, categoryId: first.categoryId + 0.5}
+    await reject(() => api.createItem(fractionalCategory), 400)
+    await reject(() => api.updateItem(milk.id, fractionalCategory), 400)
+    assert.deepEqual(await list(), listBeforeInvalidId)
     for (const quantity of [0, -1, -0.0001, 0.0001, 0.0004999, 'abc']) {
         await reject(() => api.createItem({...payload, quantity}), 400)
         await reject(() => api.updateItem(milk.id, {...payload, quantity}), 400)
