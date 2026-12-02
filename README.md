@@ -1,77 +1,77 @@
 # SmartShop
 
-A shared shopping list that organizes items according to each store's category layout.
+A SmartShop közös bevásárlólistát kezel. A kiválasztott üzlet kategóriasorrendje határozza meg, milyen sorrendben jelennek meg a tételek. Az alkalmazás React és TypeScript felületből, Spring Boot backendből és PostgreSQL-adatbázisból áll.
 
-Built with React, TypeScript, Spring Boot and PostgreSQL.
+<a id="running-the-application"></a>
 
-## Running the application
+## Indítás Dockerrel
 
-**Requirements:** Docker Engine and Docker Compose v2 with `--wait` support (Docker Desktop on Windows/macOS). Verified with Engine 29.1.3 and Compose 2.40.3.
+Docker Desktop vagy Docker Engine és a `--wait` kapcsolót támogató Docker Compose v2 szükséges. A parancsokat a repó gyökérkönyvtárából futtasd.
 
-1. Copy `.env.example` to `.env`.
-2. Set `SMARTSHOP_DB_PASSWORD` in `.env`.
-3. Run the following command from the repository root:
+1. Ha még nincs `.env` fájlod, másold le a [mintát](.env.example). Windows PowerShellben:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   Linuxon és macOS-en: `cp .env.example .env`.
+
+2. A `.env` fájlban töltsd ki a `SMARTSHOP_DB_PASSWORD` mezőt. Az alapértelmezett port 8080. Ha foglalt, módosítsd a `SMARTSHOP_PORT` értékét. A jelszó helyben marad, a `.env` fájl Gitből kizárt.
+
+3. Indítsd el a projektet:
+
+   ```bash
+   docker compose --env-file .env -p smartshop up --build -d --wait --wait-timeout 180
+   ```
+
+4. Nyisd meg a [http://localhost:8080](http://localhost:8080) címet, vagy használd a beállított portot. A Docker együtt indítja a három szolgáltatást.
+
+A `-p smartshop` adja meg a Docker-projekt nevét. Választhatsz másik nevet, például `smartshop-beadas`. Ugyanahhoz a példányhoz minden parancsban ugyanazt a nevet használd. A névhez külön adatbáziskötet tartozik, ezért a meglévő adataid eléréséhez a korábbi projektnevet használd. Két egyidejű példányhoz két külön port kell.
+
+| Művelet | Parancs |
+|---|---|
+| Állapot | `docker compose --env-file .env -p smartshop ps` |
+| Naplók | `docker compose --env-file .env -p smartshop logs --tail 100` |
+| Leállítás | `docker compose --env-file .env -p smartshop stop` |
+| Újraindítás leállítás után | `docker compose --env-file .env -p smartshop up -d --wait` |
+| Konténerek eltávolítása | `docker compose --env-file .env -p smartshop down` |
+
+A `down` megtartja az adatbáziskötetet. A `down --volumes` törli a kötetet és a tárolt adatokat. A `.env`-ben megadott jelszó átírásával egy már létrehozott adatbázis jelszava nem változik meg.
+
+## A fő folyamat kipróbálása
+
+1. Friss adatbázison válassz a két mintaüzlet közül. Ezek ugyanazt a hat kategóriát eltérő sorrendben használják.
+2. A **New item** gombbal vegyél fel egy tejet és egy kenyeret eltérő kategóriában. Válts üzletet, vagy módosítsd a sorrendet a **Stores → Layout** alatt. A lista követi a bolti elrendezést.
+3. Hozz létre egy kategóriát a **Categories** oldalon, és vegyél fel hozzá egy tételt. Amíg a kategóriát nem rendeled az üzlethez, a tétel figyelmeztetéssel a lista végén jelenik meg, és kipipálható marad.
+4. Pipálj ki egy tételt, majd válts üzletet és frissítsd az oldalt. A jelölés és a kiválasztott üzlet megmarad. A **Remaining** szűri a megvásárolt tételeket, a **New shopping trip** visszaállítja a jelöléseket, a **Delete purchased** törli a kipipált tételeket.
+
+A mennyiség, a mértékegység és a legfeljebb 250 karakteres megjegyzés külön-külön opcionális. A mennyiséget vesszővel vagy ponttal is megadhatod. A backend `HALF_UP` szabállyal legfeljebb három tizedesjegyre kerekít. Például az `1,1255` értékből `1,126` lesz. A nullára kerekedő mennyiség hibás.
+
+<a id="development-and-testing"></a>
+
+## Fejlesztés és tesztelés
+
+**Backend:** JDK 25 szükséges. A `backend` mappából futtasd a `.\mvnw.cmd test` parancsot PowerShellben, Linuxon és macOS-en pedig a `./mvnw test` parancsot.
+
+**Frontend:** Node.js 24 szükséges. A `frontend` mappából futtasd:
 
 ```bash
-docker compose up --build -d --wait --wait-timeout 180
+npm ci
+npm test
+npm run lint
+npm run build
+npm run test:regression
 ```
 
-Open **http://localhost:8080**.
+Ha a PowerShell tiltja az npm szkript futtatását, használd az `npm.cmd` parancsot. A regressziós ellenőrzés egy szándékosan hibássá tett és a javított API-kliensen is lefut, az eredmény a `frontend/tests/evidence/regression-204.txt` fájlba kerül.
 
-The command starts the frontend, backend and PostgreSQL database. No local Java, Maven, Node.js or PostgreSQL installation is required.
+Docker nélküli backendindításhoz indíts PostgreSQL 17-et egy `smartshop` adatbázissal, majd add meg a `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` és `SPRING_JPA_HIBERNATE_DDL_AUTO=update` környezeti változókat. A `backend` mappából futtasd a `.\mvnw.cmd spring-boot:run` vagy a `./mvnw spring-boot:run` parancsot. A backend a 8080-as porton indul. A frontend helyi indítását a [frontend útmutatója](frontend/README.md) írja le.
 
-If port 8080 is unavailable, change `SMARTSHOP_PORT` in `.env` and use the configured port.
+A Dockeres integrációs tesztet kizárólag külön tesztadatbázison futtasd. A teszt tételeket hoz létre, visszaállítja a vásárlási jelöléseket, és töröl tételeket. Az elkülönített futtatás és az adatmegőrzés ellenőrzése a [tesztelési útmutatóban](docs/testing.md) szerepel.
 
-## Docker commands
+## Dokumentáció
 
-```bash
-docker compose stop
-docker compose up -d
-docker compose ps
-docker compose logs --tail 100
-docker compose down
-```
-
-Database data is stored in the `postgres_data` Docker volume and is preserved between restarts and container recreation.
-
-**Warning:** `docker compose down --volumes` deletes the database volume. Changing the database credentials in `.env` does not update an already initialized database.
-
-Keep `.env` out of Git.
-
-## Development and testing
-
-Backend tests (requires JDK 25; the Maven wrapper downloads Maven 3.10.0):
-
-```bash
-cd backend
-./mvnw test
-```
-
-On Windows PowerShell use `.\mvnw.cmd test` instead. Spring Boot is 4.1.2 (see `backend/pom.xml`).
-
-For local backend development, start PostgreSQL 17 with an empty `smartshop` database and set `SPRING_DATASOURCE_URL` (for example `jdbc:postgresql://localhost:5432/smartshop`), `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` and `SPRING_JPA_HIBERNATE_DDL_AUTO=update` in the backend process environment. Then run `./mvnw spring-boot:run` (`.\mvnw.cmd spring-boot:run` on Windows) from `backend/`. The API listens on port 8080. Compose's database is internal to Docker; local development requires a separately reachable database.
-
-Frontend development and testing instructions (Node.js 24, npm, Vite on port 5173): [frontend/README.md](frontend/README.md). Run `npm ci`, `npm test`, `npm run lint` and `npm run build` there. In PowerShell with restricted script execution, use `npm.cmd`.
-
-The Docker backend image is built with tests skipped. Run the tests separately when validating changes.
-
-## Documentation
-
-- [Specification](docs/specification.md)
-- [AI decisions index](docs/ai-decisions/README.md)
-- [Milestone 2 – First working version](docs/milestone-2.md)
-
-## Try the main flow
-
-On a fresh database, two sample stores and six shared categories are created with opposite layouts. Existing databases are left untouched. Select a store, add Milk and Bread using different categories, then change the layout under **Stores → Layout**. The shopping list follows that store's order. Check an item, switch stores and refresh: the purchase mark and selected store remain saved. **Remaining** hides purchased items; **New shopping trip** resets marks, while **Delete purchased** deletes only checked items. A category created under **Categories** must be assigned to each store explicitly. Items in unassigned categories remain purchasable and show a warning.
-
-Quantity is optional. Both comma and point decimal input are accepted; the frontend normalizes commas before parsing. The backend rounds quantities to at most three decimal places using `HALF_UP` on both create and update. Extra decimal places are accepted, but values that are non-positive or round to zero are rejected. The saved value is displayed with a decimal comma and no unnecessary trailing zeros (for example `1,1255` becomes `1,126`). A custom unit and up to 250 characters of notes are independent optional fields. The PostgreSQL schema is unchanged; existing quantities are normalized when edited and saved, without a bulk data migration.
-
-## Docker verification
-
-The Docker setup was checked on Windows with Docker Desktop:
-
-- All three containers started successfully.
-- The frontend communicated with the backend through `/api/`.
-- Database data survived container recreation.
-- Missing database password validation worked.
+- [Specifikáció és elfogadási feltételek](docs/specification.md)
+- [Tesztek és ellenőrzési eredmények](docs/testing.md)
+- [AI-döntések](docs/ai-decisions/README.md)
+- [Az első működő verzió összefoglalója](docs/milestone-2.md) (`milestone-2` címke)
