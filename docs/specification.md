@@ -1,12 +1,12 @@
 # SmartShop – Üzletfüggő bevásárlólista
 
 ## 1. Cél és technológia
-A SmartShop webalkalmazás a bevásárlólista tételeit a kiválasztott üzlet kategóriasorrendje szerint jeleníti meg, ezzel segítve a bolti bevásárlást. A felhasználó üzleteket és globális termékkategóriákat hozhat létre, a kategóriákat üzletenként helyezheti el és rendezheti. A rendezés nem valódi útvonal-optimalizálás.
+A SmartShop webalkalmazás a kiválasztott üzlet kategóriasorrendje alapján rendezi a bevásárlólistát.
 
-**Frontend:** React + TypeScript; **backend:** Java + Spring Boot; **adatbázis:** PostgreSQL.
+React és TypeScript frontend, Java és Spring Boot backend, PostgreSQL-adatbázis.
 
 ## 2. Szerepkör és fő forgatókönyv
-Egy szerepkör van: **vásárló**. Nincs regisztráció; az alkalmazás egy közös bevásárlólistát kezel. A három nézet: **Bevásárlólista**, **Bevásárlási mód**, **Üzletek és kategóriák**. A vásárló üzletet választ, szükség esetén beállítja annak kategóriasorrendjét, termékeket vesz fel, majd a rendezett listán megvásároltnak jelöli őket.
+Egy szerepkör van, a **vásárló**, aki regisztráció nélkül használja a közös listát. A három nézet a **Bevásárlólista**, a **Bevásárlási mód**, valamint az **Üzletek és kategóriák**. A vásárló üzletet választ, szükség szerint beállítja a kategóriasorrendet, tételeket vesz fel és kipipálja őket.
 
 ## 3. Elfogadási feltételek
 
@@ -16,7 +16,7 @@ Egy szerepkör van: **vásárló**. Nincs regisztráció; az alkalmazás egy kö
 
 **EF3 – Bolti elrendezés.** Az üzlethez kategóriák rendelhetők, fel/le gombokkal átrendezhetők, illetve onnan eltávolíthatók. Egy kategória egy üzletben legfeljebb egyszer szerepelhet. Az első elem feljebb, illetve az utolsó lejjebb mozgatása nem változtat a sorrenden; más üzletek elrendezése érintetlen marad.
 
-**EF4 – Termékek kezelése.** Kötelező a terméknév és a globális kategória. A pozitív egész vagy tizedes mennyiség, a listából választható vagy egyedileg beírható mértékegység és a legfeljebb 250 karakteres megjegyzés egymástól függetlenül opcionális. A mennyiségbevitel tizedesvesszővel és tizedesponttal is elfogadott, a vessző normalizálása a számfeldolgozás előtt történik. A backend létrehozáskor és módosításkor legfeljebb három tizedesjegyre, `HALF_UP` szabállyal kerekít; a több tizedesjegy önmagában nem hiba. A kerekítés után nullává váló mennyiség elutasítandó. A tárolt és visszaadott érték a kerekített mennyiség; a felületen tizedesvesszővel, felesleges záró nullák nélkül jelenik meg. Például `1,1255` → `1,126`, `1.1254` → `1,125`, `0,0009` → `0,001`, `2,9999` → `3`; a `0,0001` hibás. A tételek módosíthatók, törölhetők. Azonos nevű termék két felvétele két külön listaelem.
+**EF4 – Termékek kezelése.** A név és a globális kategória kötelező. A pozitív egész vagy tizedes mennyiség, a választható vagy egyedi mértékegység és a legfeljebb 250 karakteres megjegyzés külön-külön opcionális. Bevitelkor a pont és a vessző is elfogadott, a vesszőt számfeldolgozás előtt normalizáljuk. A backend felvételkor és módosításkor három tizedesjegyre kerekít (`HALF_UP`), elutasítja a nullára kerekedő értéket, a többit kerekítve tárolja és adja vissza. A felület vesszővel, felesleges záró nullák nélkül jelenít meg. Példák: `1,1255` → `1,126`, `1.1254` → `1,125`, `0,0009` → `0,001`, `2,9999` → `3`. A `0,0001` hibás. A tételek módosíthatók és törölhetők. Azonos név kétszeri felvétele két külön tételt ad.
 
 **EF5 – Bevásárlási sorrend.** A még nem megvásárolt tételek a kiválasztott üzlet kategóriasorrendjében, kategóriánként csoportosítva jelennek meg; kategórián belül a hozzáadás sorrendje számít. Ha a Pékáru a Tejtermékek előtt van, a Kenyér a Tej előtt látszik akkor is, ha később vették fel.
 
@@ -27,4 +27,4 @@ Egy szerepkör van: **vásárló**. Nincs regisztráció; az alkalmazás egy kö
 **EF8 – Hibakezelés és adatmegőrzés.** Üres név, érvénytelen üzlet-/kategóriaazonosító, duplikált üzlet–kategória kapcsolat, hibás (0, negatív, nem numerikus) mennyiség és 250 karakternél hosszabb megjegyzés esetén a művelet elutasítandó, az adatok nem változhatnak. Az üzletek, kategóriák, elrendezések, termékek, kipipálások és a kiválasztott üzlet PostgreSQL-ben tárolódnak, újraindítás után megmaradnak.
 
 ## 4. Korlátok és értelmezések
-A termék kategóriája globális; a kategória üzletenkénti elhelyezése ettől független. A hiányzó kategória nem jelent készlethiányt. Nem része a feladatnak: üzlet- és kategóriatörlés, automatikus termékfelismerés, árak, valódi bolti alaprajz, GPS, többfelhasználós működés és mobilra optimalizálás. A mennyiség elhagyható, de ha meg van adva, a három tizedesjegyes kerekítés előtt és után is pozitívnak kell lennie.
+A kategória globális, az elhelyezése üzletenkénti. A hiányzó elhelyezés jelzése a bolti beállításra vonatkozik. A hatókörön kívül esik az útvonal-optimalizálás, az üzlet- és kategóriatörlés, az automatikus termékfelismerés, az árak kezelése, a bolti alaprajz, a GPS, a többfelhasználós működés és a mobilra optimalizálás.
