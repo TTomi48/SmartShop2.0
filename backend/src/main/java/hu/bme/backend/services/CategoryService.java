@@ -31,10 +31,12 @@ public class CategoryService {
         return category;
     }
 
+    // New categories are shared. Each store places them separately.
     @Transactional
     public Category createCategory(String name) {
         if (name == null || name.isBlank()) throw new IllegalArgumentException("Category name is null");
 
+        // Ignore surrounding spaces and case when checking for duplicates.
         var normalizedName = name.trim();
 
         if (categoryRepository.existsByNameIgnoreCase(normalizedName)) {

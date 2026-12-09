@@ -11,6 +11,7 @@ export function StoresPage({stores, selectedStoreId, selecting, onSelect, onCrea
     onSelect: (id: number) => Promise<void>
     onCreated: (store: NamedResource) => void
 }>) {
+    // You can edit one store's layout while another store is selected for shopping.
     const [editingId, setEditingId] = useState(selectedStoreId ?? stores[0]?.id ?? null)
     const editingStore = stores.find(store => store.id === editingId)
 

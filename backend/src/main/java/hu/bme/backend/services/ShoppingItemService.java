@@ -101,6 +101,7 @@ public class ShoppingItemService {
         if (quantity.signum() <= 0) {
             throw new IllegalArgumentException("Quantity must be positive");
         }
+        // A positive input can still round down to zero at the stored precision.
         var rounded = quantity.setScale(3, RoundingMode.HALF_UP);
         if (rounded.signum() <= 0) {
             throw new IllegalArgumentException("Quantity must be at least 0.001 after rounding to three decimal places");
@@ -129,6 +130,7 @@ public class ShoppingItemService {
 
     @Transactional
     public void resetShopping() {
+        // JPA saves changes to these managed items when the transaction commits.
         shoppingItemRepository
                 .findAll()
                 .forEach(item -> {
@@ -173,10 +175,12 @@ public class ShoppingItemService {
             throw new IllegalArgumentException("storeId is null");
         }
 
+        // Start with the store's category order so unplaced categories end up at the back.
         var itemsByCategory = new LinkedHashMap<Long, List<ShoppingItem>>();
         for (var placement : storeCategoryService.getStoreCategories(storeId)) {
             itemsByCategory.put(placement.getCategory().getId(), new ArrayList<>());
         }
+        // Keep the order items were added within each category.
         for (var item : shoppingItemRepository.findAllByOrderByCreatedAtAscIdAsc()) {
             var categoryId = item.getCategory().getId();
             var categoryItems = itemsByCategory.computeIfAbsent(categoryId, id -> new ArrayList<>());

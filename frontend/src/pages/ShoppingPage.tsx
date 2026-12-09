@@ -28,6 +28,7 @@ export function ShoppingPage({storeId, remainingOnly, onViewChange}: Readonly<Sh
     async function perform(action: () => Promise<unknown>, confirmation?: string) {
         if (confirmation && !window.confirm(confirmation)) return
         setSaved(false)
+        // Let the server return the new order and which items still belong in this view.
         if (await mutation.run(action)) list.reload()
     }
 

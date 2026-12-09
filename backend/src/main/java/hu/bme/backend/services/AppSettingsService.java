@@ -14,6 +14,7 @@ public class AppSettingsService {
     private final StoreService storeService;
 
     public Long getSelectedStoreId() {
+        // The shared shopping list uses the first settings row for its store choice.
         var appSettings = appSettingsRepository
                 .findFirstByOrderByIdAsc()
                 .orElse(null);

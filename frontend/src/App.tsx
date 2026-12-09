@@ -24,6 +24,7 @@ function Shop({initial}: Readonly<{ initial: { stores: NamedResource[]; selected
         : 'Select a store to view your shopping list.'
 
     async function selectStore(id: number) {
+        // Keep showing the current store until the server saves the new choice.
         if (await selection.run(() => api.selectStore(id))) setStoreId(id)
     }
 

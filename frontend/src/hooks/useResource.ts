@@ -7,6 +7,7 @@ export function useResource<T>(load: () => Promise<T>) {
         load: typeof load; version: number; data?: T; error?: string
     } | null>(null)
     useEffect(() => {
+        // Ignore responses from requests that finish after a reload or leaving the page.
         let active = true
         load().then(
             data => {
@@ -20,6 +21,7 @@ export function useResource<T>(load: () => Promise<T>) {
             active = false
         }
     }, [load, version])
+    // Only show a result from the current loader and reload version.
     const current = result?.load === load && result.version === version
     return {
         data: current ? result.data : undefined,

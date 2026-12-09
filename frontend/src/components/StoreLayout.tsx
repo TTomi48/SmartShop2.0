@@ -16,6 +16,7 @@ export function StoreLayout({store}: Readonly<{ store: NamedResource }>) {
     const [categoryId, setCategoryId] = useState('')
     const {categories = [], placements = []} = layout.data ?? {}
     const available = categories.filter(category => !placements.some(placement => placement.categoryId === category.id))
+    // A reload can remove the chosen option from the available categories.
     const selectedCategory = available.some(category => String(category.id) === categoryId) ? categoryId : ''
     const busy = mutation.pending || layout.loading
     let assignmentMessage = ''

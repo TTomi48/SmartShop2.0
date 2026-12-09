@@ -24,6 +24,7 @@ export function toItemRequest(values: ItemFormValues): ItemRequest {
         throw new Error('Quantity must be a positive whole or decimal number.')
     }
     if (values.note.length > 250) throw new Error('Notes must not exceed 250 characters.')
+    // Send the decimal as text so the backend can round it at full input precision.
     return {
         name: values.name.trim(), categoryId, quantity: rawQuantity.replace(',', '.') || null,
         unit: values.unit.trim() || null, note: values.note.trim() || null,

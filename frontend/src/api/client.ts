@@ -29,6 +29,7 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
         && typeof body.error === 'string' && body.error.trim() ? body.error : fallback
         throw new ApiError(message, response.status)
     }
+    // A successful 204 has an empty body, so there's nothing to parse.
     if (response.status === 204) return undefined as T
     try {
         return await response.json() as T

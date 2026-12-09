@@ -7,6 +7,7 @@ export function useMutation() {
     const [error, setError] = useState<string | null>(null)
 
     async function run(action: () => Promise<unknown>) {
+        // Lock immediately since React applies the pending state on the next render.
         if (lock.current) return false
         lock.current = true
         setPending(true)

@@ -65,6 +65,7 @@ public class StoreCategoryService {
 
         storeCategoryRepository.delete(storeCategory);
 
+        // Close the gap in this store's positions after removing a placement.
         int position = 0;
         for (var category : categories) {
             if (category.getId().equals(storeCategory.getId())) {
@@ -117,6 +118,7 @@ public class StoreCategoryService {
 
         int newIndex = index + direction;
 
+        // A move past either end leaves the order as it was.
         if (newIndex < 0 || newIndex >= categories.size()) {
             return;
         }
